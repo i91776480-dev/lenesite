@@ -1,0 +1,20 @@
+CREATE TABLE public.attendants (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, photo_url text, slot_minutes int NOT NULL DEFAULT 60, sort int NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE public.services (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, price numeric(10,2) NOT NULL, category text NOT NULL DEFAULT 'avulso', sort int NOT NULL DEFAULT 0);
+CREATE TABLE public.working_hours (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), attendant_id uuid NOT NULL REFERENCES public.attendants(id) ON DELETE CASCADE, weekday int NOT NULL, start_time time NOT NULL, end_time time NOT NULL);
+CREATE INDEX working_hours_att_idx ON public.working_hours(attendant_id);
+CREATE TABLE public.appointments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), attendant_id uuid NOT NULL REFERENCES public.attendants(id) ON DELETE CASCADE, service_name text NOT NULL, service_price numeric(10,2), date date NOT NULL, time time NOT NULL, client_name text NOT NULL, client_whatsapp text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(attendant_id, date, time));
+CREATE INDEX appointments_date_idx ON public.appointments(date);
+CREATE TABLE public.gallery (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), image_url text NOT NULL, caption text, sort int NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now());
+GRANT ALL ON public.attendants, public.services, public.working_hours, public.appointments, public.gallery TO service_role;
+ALTER TABLE public.attendants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.working_hours ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.appointments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.gallery ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.attendants (id,name,photo_url) VALUES ('00000000-0000-0000-0000-0000000000a1','Lene Pinheiro','/__l5e/assets-v1/0843c82c-d60d-4135-a451-9bb0e784f651/lene_avatar.jpg');
+INSERT INTO public.working_hours (attendant_id,weekday,start_time,end_time) VALUES
+('00000000-0000-0000-0000-0000000000a1',2,'08:00','18:00'),('00000000-0000-0000-0000-0000000000a1',3,'08:00','20:00'),('00000000-0000-0000-0000-0000000000a1',4,'08:00','18:00'),('00000000-0000-0000-0000-0000000000a1',5,'08:00','20:00'),('00000000-0000-0000-0000-0000000000a1',6,'09:00','16:00');
+INSERT INTO public.gallery (image_url,sort) VALUES ('/__l5e/assets-v1/d1350c46-7aa1-445e-a07e-3b397a9104f9/trabalho_3.png',1),('/__l5e/assets-v1/53cfe5ea-9cd1-4615-9e05-308e80838323/trabalho_4.png',2),('/__l5e/assets-v1/bdbc700e-e5f9-4b4e-ab63-d3025fd2bf65/trabalho_5.png',3);
+INSERT INTO public.services (name,price,category,sort) VALUES
+('Buço + Queixo',80,'avulso',1),('Buço ou Queixo',50,'avulso',2),('Axilas',70,'avulso',3),('Virilha Frente completa',80,'avulso',4),('Virilha + Perianal',90,'avulso',5),('Glúteos',70,'avulso',6),('Pernas completas',150,'avulso',7),('Meia Perna',90,'avulso',8),('Buço ou Linha Alba',50,'avulso',9),('Dedos pés ou mão',40,'avulso',10),('Rosto Completo',80,'avulso',11),('Braços',90,'avulso',12),('Barba',80,'avulso',13),('Contorno de Barba',70,'avulso',14),('Costas completas',150,'avulso',15),('Abdômen ou peitoral',100,'avulso',16),('Abdômen e peitoral',160,'avulso',17),
+('Axilas + Virilha + Perianal',130,'combo',1),('Axilas + Virilha completa frente',120,'combo',2),('Buço + Queixo',80,'combo',3),('Buço + Axilas + Virilha + Perianal',140,'combo',4),('Buço + Axilas + Virilha + Perianal + Meia perna',210,'combo',5),('Buço + Axilas + Virilha + Perianal + Pernas completas',260,'combo',6),('Axilas + Virilha + Perianal + Buço ou Linha Alba',150,'combo',7),('Axilas + Virilha + Perianal + Pernas completas',250,'combo',8),('Axilas + Virilha + Perianal + Pernas completas + Glúteos',280,'combo',9),('Axilas + Virilha + Perianal + Meia perna',200,'combo',10),('Virilha + Perianal + Glúteos',150,'combo',11),('Virilha + Perianal + Glúteos + Pernas completas',240,'combo',12),('Virilha + Perianal + Pernas completas',210,'combo',13),('Rosto + Axilas + Virilha + Perianal + Linha Alba + Glúteos + Pernas completas',360,'combo',14);
